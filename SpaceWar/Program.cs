@@ -14,7 +14,6 @@ namespace SpaceGame
 
         const int tickRate = 10;
 
-
         const int shootingCooldown = 10 * tickRate;
 
         const int bulletSpeed = tickRate;
@@ -237,7 +236,6 @@ namespace SpaceGame
 
 
         static void SpawnEnemy(int currentWidth, int currentHeight)
-
         {
 
             if (enemys[enemyCurrentIndex, 2] == 0)
@@ -300,7 +298,7 @@ namespace SpaceGame
             playerCoordX = startCoordX;
 
             playerCoordY = startCoordY;
-
+            
 
             //----------------------------------------------
             while (true)
@@ -427,7 +425,7 @@ namespace SpaceGame
                             enemys[j, 0] = 0;
                             enemys[j, 1] = 0;
                             enemys[j, 2] = 0;
-
+                            
                             enemyCurrentIndex = j;
                         }
                     }
@@ -554,22 +552,9 @@ namespace SpaceGame
 
 
                     else if (keyInfo.Key == ConsoleKey.Spacebar && nextShotAt < gameTimer)
-
-
                     {
-
-
-
                         Shoot(playerCoordX, playerCoordY);
-
-
-
-
-
-
                         nextShotAt = gameTimer + shootingCooldown;
-
-
                     }
 
 
@@ -581,7 +566,7 @@ namespace SpaceGame
                 {
                     shotIndex = 0;
                 }
-
+                
                 Thread.Sleep(tickRate);
 
 
