@@ -28,9 +28,6 @@ namespace SpaceGame
 
         static int shotIndex = 0;
 
-        static int enemyCurrentIndex = 0;
-
-
         static int gameTimer = 0;
 
 
@@ -47,7 +44,7 @@ namespace SpaceGame
 
         static int[,] shots = new int[200, 3];
 
-        static int[,] enemys = new int[9, 3];
+        static int[,] enemys = new int[8, 3];
 
 
         static int currentWidth = Console.WindowWidth;
@@ -60,19 +57,13 @@ namespace SpaceGame
         static char[,] previousBoard = new char[currentWidth, currentHeight];
 
         static void PrintBoard(char[,] board, char[,] previousBoard)
-
-
         {
 
 
             for (int j = board.GetLength(1) - 1; j >= 0; j--)
-
-
             {
 
-
                 for (int i = 0; i < board.GetLength(0); i++)
-
 
                 {
 
@@ -234,30 +225,45 @@ namespace SpaceGame
 
         }
 
+        static int CanSpawnEnemy()
+        {
+            int freeSlot = -1;
+            for (int i = 0; i < enemys.GetLength(0); i++)
+            {
+                int freeSlots = 0;
+                for (int j = 0; j < enemys.GetLength(1); j++)
+                {
+                    if (enemys[i, j] == 0)
+                    {
+                        freeSlots++;
+                    }
+                }
+                if (freeSlots >= enemys.GetLength(1))
+                {
+                    freeSlot = i;
+                    break;
+                }
+            }
+            return freeSlot;
+        }
 
         static void SpawnEnemy(int currentWidth, int currentHeight)
         {
-
-            if (enemys[enemyCurrentIndex, 2] == 0)
-
+            int spawnIndex = CanSpawnEnemy();
+            if (spawnIndex != -1)
             {
-
                 int coordX;
-
                 bool foundAcceptableCoord = false;
 
                 do
                 {
-
                     coordX = r.Next(currentWidth - 3) + 3;
                     foundAcceptableCoord = true;
 
                     for (int i = 0; i < enemys.GetLength(0); i++)
-
                     {
 
-                        if (Math.Abs(enemys[i, 0] - coordX) < 5)
-
+                        if (enemys[i,0] != 0 && Math.Abs(enemys[i, 0] - coordX) < 5)
                         {
 
                             foundAcceptableCoord = false;
@@ -266,20 +272,11 @@ namespace SpaceGame
 
 
                 } while (!foundAcceptableCoord);
-                enemys[enemyCurrentIndex, 0] = coordX;
-
-                enemys[enemyCurrentIndex, 1] = enemyStartY;
-
-                enemys[enemyCurrentIndex, 2] = gameTimer + 50 * tickRate;
-
-                enemyCurrentIndex++;
-
+                enemys[spawnIndex, 0] = coordX;
+                enemys[spawnIndex, 1] = enemyStartY;
+                enemys[spawnIndex, 2] = gameTimer + 50 * tickRate;
+                lastEnemySpawn = gameTimer;
             }
-
-
-
-
-
         }
 
 
@@ -304,7 +301,7 @@ namespace SpaceGame
             while (true)
 
             {
-
+                // ----------------------------- RESOLUTION CHANGE -------------------------------
 
                 int leftBorder = 3;
 
@@ -340,32 +337,17 @@ namespace SpaceGame
 
                 }
 
-
+                // ----------------------------------------------------------------------------------
 
                 for (int i = 0; i < board.GetLength(0); i++)
-
-
                 {
-
-
                     for (int j = 0; j < board.GetLength(1); j++)
-
-
                     {
-
-
                         board[i, j] = ' ';
-
-
                     }
-
-
                 }
 
-
-
                 for (int i = 0; i < shots.GetLength(0); i++)
-
 
                 {
 
@@ -415,7 +397,6 @@ namespace SpaceGame
                     for (int j = 0; j < enemys.GetLength(0); j++)
                     {
                         // Ha eltalaja az urhajot, a core kordinatat vagy a korulotte levoket talalja el.
-                        // if (shots[i, 1] == enemys[j, 1] && enemys[j, 0] - shots[i, 0] <= 1)
                         if (enemys[j, 0] != 0 && enemys[j, 1] != 0 && shots[i, 2] > 0 && shots[i, 1] == enemys[j, 1] && Math.Abs(enemys[j, 0] - shots[i, 0]) <= 1)
                         {
                             shots[i, 0] = 0;
@@ -426,7 +407,6 @@ namespace SpaceGame
                             enemys[j, 1] = 0;
                             enemys[j, 2] = 0;
                             
-                            enemyCurrentIndex = j;
                         }
                     }
 
@@ -451,7 +431,6 @@ namespace SpaceGame
 
 
                     if (enemys[i, 1] >= currentHeight - 1)
-
                     {
 
                         for (int j = 0; j < enemys.GetLength(1); j++)
@@ -472,8 +451,6 @@ namespace SpaceGame
                 {
 
                     SpawnEnemy(currentWidth, currentHeight);
-
-                    lastEnemySpawn = gameTimer;
 
                 }
 
