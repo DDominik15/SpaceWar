@@ -47,7 +47,7 @@ namespace SpaceGame
         {
             bool isPlaying = true;
 
-            //----------------PREWORK-----------------------
+            //----------------PREWORK----------------------- 
 
             Console.CursorVisible = false;
             Console.Clear();
