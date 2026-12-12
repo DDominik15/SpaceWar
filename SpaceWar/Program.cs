@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using System.Threading;
 using System.ComponentModel.DataAnnotations;
@@ -28,6 +27,9 @@ namespace SpaceGame
         static int playerCoordX = 0;
         static int playerCoordY = 0;
 
+        static int selectedMenuItem = 0;
+        static int selectedSettingsItem = 0;
+
         static ConsoleKey moveLeftKey = ConsoleKey.LeftArrow;
         static ConsoleKey moveRightKey = ConsoleKey.RightArrow;
         static ConsoleKey shootKey = ConsoleKey.Spacebar;
@@ -43,6 +45,8 @@ namespace SpaceGame
 
         static void Game()
         {
+            bool isPlaying = true;
+
             //----------------PREWORK-----------------------
 
             Console.CursorVisible = false;
@@ -79,7 +83,7 @@ namespace SpaceGame
 
             //----------------------------------------------
 
-            while (true)
+            while (isPlaying)
             {
                 int leftBorder = 3;
                 int rightBorder = currentWidth - 3;
@@ -196,7 +200,7 @@ namespace SpaceGame
 
                     if (keyInfo.Key == ConsoleKey.Escape)
                     {
-                        break;
+                        isPlaying = false;
                     }
                     else if (keyInfo.Key == moveLeftKey &&
                              playerCoordX > leftBorder)
@@ -329,8 +333,6 @@ namespace SpaceGame
             }
         }
 
-        // ELSO KOD CANSPAWNENEMY MEGOLDASA
-
         static int CanSpawnEnemy()
         {
             int freeSlot = -1;
@@ -350,7 +352,7 @@ namespace SpaceGame
                 if (freeSlots >= enemys.GetLength(1))
                 {
                     freeSlot = i;
-                    break;
+                    i = enemys.GetLength(0);
                 }
             }
 
@@ -390,72 +392,143 @@ namespace SpaceGame
             }
         }
 
-        // MAIN MENU
-
-        static void MainMenu()
+        static bool MainMenu()
         {
-            Console.Clear();
+            bool inMenu = true;
 
-            Console.WriteLine("==== SPACE GAME ====");
-            Console.WriteLine();
-            Console.WriteLine("1. Start");
-            Console.WriteLine("2. Settings");
-            Console.WriteLine("3. Exit");
+            DrawMainMenu();
 
-            while (true)
+            while (inMenu)
             {
                 ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
-                if (keyInfo.Key == ConsoleKey.D1)
+                if (keyInfo.Key == ConsoleKey.UpArrow && selectedMenuItem > 0)
                 {
-                    Game();
-                    break;
+                    selectedMenuItem--;
                 }
-                else if (keyInfo.Key == ConsoleKey.D2)
+                else if (keyInfo.Key == ConsoleKey.DownArrow && selectedMenuItem < 2)
                 {
-                    SettingsMenu();
-                    break;
+                    selectedMenuItem++;
                 }
-                else if (keyInfo.Key == ConsoleKey.D3)
+
+                if (keyInfo.Key == ConsoleKey.Enter)
                 {
-                    Environment.Exit(0);
+                    if (selectedMenuItem == 0)
+                    {
+                        Game();
+                        inMenu = false;
+                    }
+                    else if (selectedMenuItem == 1)
+                    {
+                        SettingsMenu();
+                        DrawMainMenu();
+                    }
+                    else if (selectedMenuItem == 2)
+                    {
+                        return false;
+                    }
                 }
+
+                DrawMainMenu();
             }
+
+            return true;
+        }
+
+        static void DrawMainMenu()
+        {
+            Console.Clear();
+
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("==== SPACE WAR ====");
+            Console.ResetColor();
+
+            Console.ForegroundColor = selectedMenuItem == 0 ? ConsoleColor.Cyan : ConsoleColor.Gray;
+            Console.WriteLine((selectedMenuItem == 0 ? "> " : "  ") + "Start");
+
+            Console.ForegroundColor = selectedMenuItem == 1 ? ConsoleColor.Cyan : ConsoleColor.Gray;
+            Console.WriteLine((selectedMenuItem == 1 ? "> " : "  ") + "Settings");
+
+            Console.ForegroundColor = selectedMenuItem == 2 ? ConsoleColor.Cyan : ConsoleColor.Gray;
+            Console.WriteLine((selectedMenuItem == 2 ? "> " : "  ") + "Exit");
+
+            Console.ResetColor();
         }
 
         static void SettingsMenu()
         {
+            selectedSettingsItem = 0;
+
             DrawSettings();
 
-            while (true)
+            bool inSettings = true;
+
+            while (inSettings)
             {
                 ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
-                if (keyInfo.Key == ConsoleKey.D1)
+                if (keyInfo.Key == ConsoleKey.UpArrow && selectedSettingsItem > 0)
                 {
-                    moveLeftKey = GetNewKey(moveLeftKey);
-                    DrawSettings();
+                    selectedSettingsItem--;
                 }
-                else if (keyInfo.Key == ConsoleKey.D2)
+                else if (keyInfo.Key == ConsoleKey.DownArrow && selectedSettingsItem < 3)
                 {
-                    moveRightKey = GetNewKey(moveRightKey);
-                    DrawSettings();
+                    selectedSettingsItem++;
                 }
-                else if (keyInfo.Key == ConsoleKey.D3)
+                else if (keyInfo.Key == ConsoleKey.Enter)
                 {
-                    shootKey = GetNewKey(shootKey);
-                    DrawSettings();
+                    if (selectedSettingsItem == 0)
+                    {
+                        moveLeftKey = GetNewKey(moveLeftKey);
+                    }
+                    else if (selectedSettingsItem == 1)
+                    {
+                        moveRightKey = GetNewKey(moveRightKey);
+                    }
+                    else if (selectedSettingsItem == 2)
+                    {
+                        shootKey = GetNewKey(shootKey);
+                    }
+                    else if (selectedSettingsItem == 3)
+                    {
+                        inSettings = false;
+                    }
                 }
-                else if (keyInfo.Key == ConsoleKey.D4)
-                {
-                    break;
-                }
+
+                DrawSettings();
             }
+        }
+
+        static void DrawSettings()
+        {
+            Console.Clear();
+
+            Console.ForegroundColor = ConsoleColor.Cyan;
+
+            Console.WriteLine("==== SETTINGS ====");
+            Console.WriteLine();
+
+            Console.ForegroundColor = selectedSettingsItem == 0 ? ConsoleColor.Cyan : ConsoleColor.Gray;
+            Console.WriteLine((selectedSettingsItem == 0 ? "> " : "  ") + "Move Left: " + moveLeftKey);
+
+            Console.ForegroundColor = selectedSettingsItem == 1 ? ConsoleColor.Cyan : ConsoleColor.Gray;
+            Console.WriteLine((selectedSettingsItem == 1 ? "> " : "  ") + "Move Right: " + moveRightKey);
+
+            Console.ForegroundColor = selectedSettingsItem == 2 ? ConsoleColor.Cyan : ConsoleColor.Gray;
+            Console.WriteLine((selectedSettingsItem == 2 ? "> " : "  ") + "Shoot: " + shootKey);
+
+            Console.ForegroundColor = selectedSettingsItem == 3 ? ConsoleColor.Cyan : ConsoleColor.Gray;
+            Console.WriteLine((selectedSettingsItem == 3 ? "> " : "  ") + "Back");
+
+            Console.ResetColor();
         }
 
         static ConsoleKey GetNewKey(ConsoleKey currentKey)
         {
-            while (true)
+            bool keySelected = false;
+            ConsoleKey selectedKey = currentKey;
+
+            while (!keySelected)
             {
                 Console.WriteLine("Press a new key:");
 
@@ -467,9 +540,12 @@ namespace SpaceGame
                 }
                 else
                 {
-                    return keyInfo.Key;
+                    selectedKey = keyInfo.Key;
+                    keySelected = true;
                 }
             }
+
+            return selectedKey;
         }
 
         static bool KeyAlreadyUsed(ConsoleKey key)
@@ -484,24 +560,13 @@ namespace SpaceGame
             return false;
         }
 
-        static void DrawSettings()
-        {
-            Console.Clear();
-
-            Console.WriteLine("==== SETTINGS ====");
-            Console.WriteLine();
-            Console.WriteLine("1. Move Left: " + moveLeftKey);
-            Console.WriteLine("2. Move Right: " + moveRightKey);
-            Console.WriteLine("3. Shoot: " + shootKey);
-            Console.WriteLine();
-            Console.WriteLine("4. Back");
-        }
-
         static void Main(string[] args)
         {
-            while (true)
+            bool r = true;
+
+            while (r)
             {
-                MainMenu();
+                r = MainMenu();
             }
         }
     }
