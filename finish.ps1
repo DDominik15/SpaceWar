@@ -94,7 +94,7 @@ if (-not $diff) {
 
 # 6. Find existing Pull Request
 
-$prs = Invoke-GH pr list --repo $repo --head $branch --base develop --state open --json url,isCrossRepository,autoMergeRequest |
+$prs = Invoke-GH pr list --repo $repo --head $branch --base develop --state open --json "url,isCrossRepository,autoMergeRequest" |
     ConvertFrom-Json
 
 $pr = $prs |
