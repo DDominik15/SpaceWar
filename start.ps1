@@ -1,3 +1,25 @@
+$ErrorActionPreference = "Stop"
+
+Set-Location $PSScriptRoot
+
+function Invoke-Git {
+    & git @args
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Git command failed: $args"
+    }
+}
+
+$branch = Invoke-Git branch --show-current
+
+$allowedBranches = @(
+    "dev/DDominik",
+    "dev/Gabor",
+    "dev/Lorinc"
+)
+
+if ($branch -notin $allowedBranches) {
+    throw "Switch to your personal branch first!"
 }
 
 $changes = Invoke-Git status --porcelain
