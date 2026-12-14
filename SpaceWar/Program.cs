@@ -566,6 +566,7 @@ namespace SpaceGame
 
         static bool MainMenu()
         {
+            Console.CursorVisible = false;
             bool inMenu = true;
 
             DrawMainMenu();
