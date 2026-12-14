@@ -16,6 +16,8 @@ namespace SpaceGame
         const int distance_from_floor = 3;
         const int enemy_spawnrate = 100 * tickRate;
 
+        static int enemy_moverate = 300;
+
         const int enemyStartY = 3;
 
         static int kills = 1000;
@@ -32,11 +34,14 @@ namespace SpaceGame
         static int selectedSettingsItem = 0;
 
         static int lives = 6;
+        static int totalSeconds = 0;
 
         static ConsoleKey moveLeftKey = ConsoleKey.LeftArrow;
         static ConsoleKey moveRightKey = ConsoleKey.RightArrow;
         static ConsoleKey shootKey = ConsoleKey.Spacebar;
 
+        static ConsoleColor[,] boardColors = new ConsoleColor[Console.WindowWidth, Console.WindowHeight];
+        static ConsoleColor[,] previousBoardColors = new ConsoleColor[Console.WindowWidth, Console.WindowHeight];
         static int[,] shots = new int[200, 3];
         static int[,] enemys = new int[8, 3];
 
@@ -70,6 +75,8 @@ namespace SpaceGame
 
             board = new char[currentWidth, currentHeight];
             previousBoard = new char[currentWidth, currentHeight];
+            boardColors = new ConsoleColor[currentWidth, currentHeight];
+            previousBoardColors = new ConsoleColor[currentWidth, currentHeight];
 
             for (int i = 0; i < previousBoard.GetLength(0); i++)
             {
@@ -95,6 +102,8 @@ namespace SpaceGame
                 if (lives <= 0)
                 {
                     isPlaying = false;
+                    DrawEndScreen();
+                    lives = 6;
                 }
 
                 int leftBorder = 3;
@@ -114,6 +123,8 @@ namespace SpaceGame
 
                     board = new char[currentWidth, currentHeight];
                     previousBoard = new char[currentWidth, currentHeight];
+                    boardColors = new ConsoleColor[currentWidth, currentHeight];
+                    previousBoardColors = new ConsoleColor[currentWidth, currentHeight];
 
                     playerCoordX = currentWidth / 2;
                     playerCoordY = currentHeight - distance_from_floor;
@@ -124,6 +135,7 @@ namespace SpaceGame
                     for (int j = 0; j < board.GetLength(1); j++)
                     {
                         board[i, j] = ' ';
+                        boardColors[i, j] = ConsoleColor.White;
                     }
                 }
 
@@ -173,7 +185,7 @@ namespace SpaceGame
                     if (gameTimer >= enemys[i, 2] &&
                         enemys[i, 1] >= enemyStartY)
                     {
-                        enemys[i, 2] = gameTimer + 50 * tickRate;
+                        enemys[i, 2] = gameTimer + enemy_moverate;
                         enemys[i, 1] += 1;
                     }
 
@@ -253,14 +265,105 @@ namespace SpaceGame
             {
                 for (int i = 0; i < board.GetLength(0); i++)
                 {
-                    if (board[i, j] != previousBoard[i, j])
+                    if (board[i, j] != previousBoard[i, j] || boardColors[i, j] != previousBoardColors[i, j])
                     {
+                        ConsoleColor color = boardColors[i, j];
+                        if (color == ConsoleColor.Black)
+                        {
+                            color = ConsoleColor.White;
+                        }
                         Console.SetCursorPosition(i, j);
+                        Console.ForegroundColor = color;
                         Console.Write(board[i, j]);
                         previousBoard[i, j] = board[i, j];
+                        previousBoardColors[i, j] = boardColors[i, j];
                     }
                 }
             }
+        }
+
+        static void DrawEndScreen()
+        {
+            Console.Clear();
+            Console.CursorVisible = false;
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+            Console.ForegroundColor = ConsoleColor.Red;
+
+            string[] text =
+            {
+                @"
+                 ██████╗  █████╗ ███╗   ███╗███████╗
+                ██╔════╝ ██╔══██╗████╗ ████║██╔════╝
+                ██║  ███╗███████║██╔████╔██║█████╗
+                ██║   ██║██╔══██║██║╚██╔╝██║██╔══╝
+                ╚██████╔╝██║  ██║██║ ╚═╝ ██║███████╗
+                 ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝
+
+                 ██████╗ ██╗   ██╗███████╗██████╗
+                ██╔═══██╗██║   ██║██╔════╝██╔══██╗
+                ██║   ██║██║   ██║█████╗  ██████╔╝
+                ██║   ██║╚██╗ ██╔╝██╔══╝  ██╔══██╗
+                ╚██████╔╝ ╚████╔╝ ███████╗██║  ██║
+                 ╚═════╝   ╚═══╝  ╚══════╝╚═╝  ╚═╝
+                "
+            };
+
+            string[] lines = text[0]
+                .Replace("\r", "")
+                .TrimEnd()
+                .TrimStart('\n')
+                .Split('\n');
+
+            int maxWidth = 0;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Length > maxWidth)
+                {
+                    maxWidth = lines[i].Length;
+                }
+            }
+
+            int startX = (Console.WindowWidth - maxWidth) / 2;
+            int startY = (Console.WindowHeight - lines.Length) / 2;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                Console.SetCursorPosition(startX, startY + i);
+                Console.Write(lines[i]);
+            }
+            string killsText = $"Kills: {kills-1000}";
+            int killsStartX = (Console.WindowWidth - killsText.Length + 5) / 2;
+            Console.SetCursorPosition(killsStartX, startY + lines.Length + 2);
+            Console.Write(killsText);
+
+            int minutes = totalSeconds / 60;
+            int seconds = totalSeconds % 60;
+
+            string totalTimeText = $"Total Time: {minutes}:{totalSeconds}";
+            int totalTimeStartX = maxWidth / 2;
+            Console.SetCursorPosition(killsStartX, startY + lines.Length + 3);
+            Console.Write(totalTimeText);
+
+            Stopwatch stopwatch = Stopwatch.StartNew();
+
+            while (stopwatch.ElapsedMilliseconds < 2500)
+            {
+                while (Console.KeyAvailable)
+                {
+                    Console.ReadKey(true);
+                }
+            }
+
+            string exitText = "Press any key to exit...";
+            int exitStartX = (Console.WindowWidth - exitText.Length) / 2;
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.SetCursorPosition(exitStartX, startY + lines.Length + 6);
+            Console.Write(exitText);
+
+            Console.ResetColor();
+            Console.ReadKey(true);
+            Console.Clear();
         }
 
         static void Hud(char[,] board, Stopwatch stopwatch)
@@ -289,6 +392,7 @@ namespace SpaceGame
                     else
                     {
                         board[i, j] = '_'; //Hud alá vonal "________"
+                        boardColors[i, j] = ConsoleColor.White;
                     }
                 }
             }
@@ -310,7 +414,7 @@ namespace SpaceGame
             board[middle - 1, 1] = ':';
 
             //Playtime
-            int totalSeconds = (int)stopwatch.Elapsed.TotalSeconds;
+            totalSeconds = (int)stopwatch.Elapsed.TotalSeconds;
 
             int minutes = totalSeconds / 60;
             int seconds = totalSeconds % 60;
@@ -341,6 +445,7 @@ namespace SpaceGame
                 if (shots[i, 2] > 0 && shots[i, 1] > 0)
                 {
                     board[shots[i, 0], shots[i, 1]] = '|';
+                    boardColors[shots[i, 0], shots[i, 1]] = ConsoleColor.Yellow;
                 }
             }
         }
@@ -348,11 +453,17 @@ namespace SpaceGame
         static void DrawPlayer(int playerCoordX, int playerCoordY, char[,] board)
         {
             board[playerCoordX, playerCoordY] = '#';
+            boardColors[playerCoordX, playerCoordY] = ConsoleColor.Green;
             board[playerCoordX, playerCoordY - 1] = '#';
+            boardColors[playerCoordX, playerCoordY - 1] = ConsoleColor.Green;
             board[playerCoordX - 1, playerCoordY] = '#';
+            boardColors[playerCoordX - 1, playerCoordY] = ConsoleColor.Green;
             board[playerCoordX + 1, playerCoordY] = '#';
+            boardColors[playerCoordX + 1, playerCoordY] = ConsoleColor.Green;
             board[playerCoordX - 2, playerCoordY] = '#';
+            boardColors[playerCoordX - 2, playerCoordY] = ConsoleColor.Green;
             board[playerCoordX + 2, playerCoordY] = '#';
+            boardColors[playerCoordX + 2, playerCoordY] = ConsoleColor.Green;
         }
 
         static void ClearPlayer(int playerCoordX, int playerCoordY, char[,] board)
@@ -372,9 +483,13 @@ namespace SpaceGame
                 if (enemys[i, 0] != 0 || enemys[i, 1] != 0)
                 {
                     board[enemys[i, 0], enemys[i, 1]] = '#';
+                    boardColors[enemys[i, 0], enemys[i, 1]] = ConsoleColor.Red;
                     board[enemys[i, 0], enemys[i, 1] - 1] = '#';
+                    boardColors[enemys[i, 0], enemys[i, 1] - 1] = ConsoleColor.Red;
                     board[enemys[i, 0] - 1, enemys[i, 1] - 1] = '#';
+                    boardColors[enemys[i, 0] - 1, enemys[i, 1] - 1] = ConsoleColor.Red;
                     board[enemys[i, 0] + 1, enemys[i, 1] - 1] = '#';
+                    boardColors[enemys[i, 0] + 1, enemys[i, 1] - 1] = ConsoleColor.Red;
                 }
             }
         }
@@ -404,7 +519,7 @@ namespace SpaceGame
 
             return freeSlot;
         }
-
+        
         static void SpawnEnemy(int currentWidth, int currentHeight)
         {
             int spawnIndex = CanSpawnEnemy();
@@ -413,10 +528,11 @@ namespace SpaceGame
             {
                 int coordX;
                 bool foundAcceptableCoord = false;
+                int tries = 0;
 
                 do
                 {
-                    coordX = r.Next(currentWidth - 3) + 3;
+                    coordX = r.Next(3, currentWidth - 3);
                     foundAcceptableCoord = true;
 
                     for (int i = 0; i < enemys.GetLength(0); i++)
@@ -427,12 +543,22 @@ namespace SpaceGame
                             foundAcceptableCoord = false;
                         }
                     }
+
+                    tries++;
                 }
-                while (!foundAcceptableCoord);
+                while (!foundAcceptableCoord && tries < 50);
+
+                // HA MEGENGEDI TANAR AKKOR EZ JO
+
+                if (!foundAcceptableCoord)
+                {
+                    lastEnemySpawn = gameTimer;
+                    return;
+                }
 
                 enemys[spawnIndex, 0] = coordX;
                 enemys[spawnIndex, 1] = enemyStartY;
-                enemys[spawnIndex, 2] = gameTimer + 50 * tickRate;
+                enemys[spawnIndex, 2] = gameTimer + enemy_moverate;
 
                 lastEnemySpawn = gameTimer;
             }
@@ -440,6 +566,7 @@ namespace SpaceGame
 
         static bool MainMenu()
         {
+            Console.CursorVisible = false;
             bool inMenu = true;
 
             DrawMainMenu();
