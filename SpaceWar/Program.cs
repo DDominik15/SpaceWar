@@ -16,7 +16,7 @@ namespace SpaceGame
         const int distance_from_floor = 3;
         const int enemy_spawnrate = 100 * tickRate;
 
-        static int enemy_moverate = 300;
+        static int enemy_moverate = 50;
 
         const int enemyStartY = 3;
 
@@ -179,6 +179,8 @@ namespace SpaceGame
                         }
                     }
                 }
+
+                // TEST COMMENT
 
                 for (int i = 0; i < enemys.GetLength(0); i++)
                 {
