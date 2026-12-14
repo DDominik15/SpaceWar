@@ -340,8 +340,7 @@ namespace SpaceGame
             int minutes = totalSeconds / 60;
             int seconds = totalSeconds % 60;
 
-            string totalTimeText = $"Total Time: {minutes}:{totalSeconds}";
-            int totalTimeStartX = maxWidth / 2;
+            string totalTimeText = $"Total Time: {minutes}:{seconds}";
             Console.SetCursorPosition(killsStartX, startY + lines.Length + 3);
             Console.Write(totalTimeText);
 
