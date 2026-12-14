@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using System.Threading;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics; // Kell az időhöz
 
 namespace SpaceGame
 {
@@ -29,6 +30,8 @@ namespace SpaceGame
 
         static int selectedMenuItem = 0;
         static int selectedSettingsItem = 0;
+
+        static int lives = 6;
 
         static ConsoleKey moveLeftKey = ConsoleKey.LeftArrow;
         static ConsoleKey moveRightKey = ConsoleKey.RightArrow;
@@ -58,6 +61,7 @@ namespace SpaceGame
             lastEnemySpawn = 0;
             nextShotAt = 0;
 
+
             Array.Clear(shots, 0, shots.Length);
             Array.Clear(enemys, 0, enemys.Length);
 
@@ -81,10 +85,18 @@ namespace SpaceGame
             playerCoordX = startCoordX;
             playerCoordY = startCoordY;
 
+            Stopwatch stopwatch = Stopwatch.StartNew();
+
             //----------------------------------------------
 
             while (isPlaying)
             {
+
+                if (lives <= 0)
+                {
+                    isPlaying = false;
+                }
+
                 int leftBorder = 3;
                 int rightBorder = currentWidth - 3;
 
@@ -171,6 +183,8 @@ namespace SpaceGame
                         {
                             enemys[i, j] = 0;
                         }
+
+                        lives--;
                     }
                 }
 
@@ -183,7 +197,7 @@ namespace SpaceGame
                 DrawEnemys();
                 DrawPlayer(playerCoordX, playerCoordY, board);
                 DrawBullets();
-                Hud(board);
+                Hud(board, stopwatch);
 
                 PrintBoard(board, previousBoard);
 
@@ -249,35 +263,67 @@ namespace SpaceGame
             }
         }
 
-        static void Hud(char[,] board)
+        static void Hud(char[,] board, Stopwatch stopwatch)
         {
-            for (int j = 0; j < 4; j++)
+            for (int j = 0; j < 4; j++)  //Hud+Kills
             {
                 for (int i = 0; i < board.GetLength(0); i++)
                 {
                     if (j < 3)
                     {
-                        board[i, j] = ' ';
+                        board[i, j] = ' '; //Hud helyének letisztítása
 
                         if (j == 1)
                         {
-                            board[3, j] = 'K';
+                            board[3, j] = 'K'; //A "Kills" szöveg kiíratása
                             board[4, j] = 'i';
                             board[5, j] = 'l';
                             board[6, j] = 'l';
                             board[7, j] = 's';
                             board[8, j] = ':';
-                            board[10, j] = kills.ToString()[1];
+                            board[10, j] = kills.ToString()[1]; //A "kills" változó utolsó háram karakterének kiíratása 1[000]
                             board[11, j] = kills.ToString()[2];
                             board[12, j] = kills.ToString()[3];
                         }
                     }
                     else
                     {
-                        board[i, j] = '_';
+                        board[i, j] = '_'; //Hud alá vonal "________"
                     }
                 }
             }
+
+            //Élet rendszer
+            int maxLives = 6;
+
+            int middle = currentWidth / 2;
+
+            for (int i = 0; i < maxLives; i++)
+            {
+                board[middle + i + 1, 1] = i < lives ? '■' : '_';
+            }
+            board[middle - 6, 1] = 'L'; //A "Lives" szöveg kiíratása
+            board[middle - 5, 1] = 'i';
+            board[middle - 4, 1] = 'v';
+            board[middle - 3, 1] = 'e';
+            board[middle - 2, 1] = 's';
+            board[middle - 1, 1] = ':';
+
+            //Playtime
+            int totalSeconds = (int)stopwatch.Elapsed.TotalSeconds;
+
+            int minutes = totalSeconds / 60;
+            int seconds = totalSeconds % 60;
+
+            string time = $"{minutes:D2}:{seconds:D2}"; //A "time" string létrehozása | Az időnek a formája: xx:xx
+
+            int startX = currentWidth - time.Length - 3; //Jobbra igazítás
+
+            for (int i = 0; i < time.Length; i++) //Kiíratás
+            {
+                board[startX + i, 1] = time[i];
+            }
+
         }
 
         static void Shoot(int sourceX, int sourceY)
