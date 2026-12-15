@@ -16,7 +16,7 @@ namespace SpaceGame
         const int distance_from_floor = 3;
         const int enemy_spawnrate = 100 * tickRate;
 
-        static int enemy_moverate = 300;
+        static int enemy_moverate = 200;
 
         const int enemyStartY = 3;
 
@@ -176,9 +176,13 @@ namespace SpaceGame
                             enemys[j, 2] = 0;
 
                             kills++;
+
+                            Task.Run(EnemyKilledSound);
                         }
                     }
                 }
+
+                // TEST COMMENT
 
                 for (int i = 0; i < enemys.GetLength(0); i++)
                 {
@@ -197,6 +201,11 @@ namespace SpaceGame
                         }
 
                         lives--;
+
+                        if (lives > 0)
+                        {
+                            Task.Run(LiveSound);
+                        }
                     }
                 }
 
@@ -289,6 +298,8 @@ namespace SpaceGame
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             Console.ForegroundColor = ConsoleColor.Red;
 
+            Task.Run(GameOverSound);
+
             string[] text =
             {
                 @"
@@ -340,8 +351,7 @@ namespace SpaceGame
             int minutes = totalSeconds / 60;
             int seconds = totalSeconds % 60;
 
-            string totalTimeText = $"Total Time: {minutes}:{totalSeconds}";
-            int totalTimeStartX = maxWidth / 2;
+            string totalTimeText = $"Total Time: {minutes}:{seconds}";
             Console.SetCursorPosition(killsStartX, startY + lines.Length + 3);
             Console.Write(totalTimeText);
 
@@ -430,13 +440,43 @@ namespace SpaceGame
 
         }
 
+        static void LiveSound()
+        {
+            Console.Beep(577, 50);
+            Console.Beep(477, 50);
+            Console.Beep(377, 50);
+        
+        }
+
+        static void EnemyKilledSound()
+        {
+            Console.Beep(784, 60);
+            Console.Beep(988, 60);
+            Console.Beep(1175, 60);
+            Console.Beep(1568, 120);
+        }
+
+        //static void ShootingSound()
+        //{
+        //    Console.Beep(137, 35);
+        //}
+
+        static void GameOverSound()
+        {
+            Console.Beep(466, 300);
+            Console.Beep(440, 300);
+            Console.Beep(415, 300);
+            Console.Beep(392, 1000);
+        }
         static void Shoot(int sourceX, int sourceY)
         {
             shots[shotIndex, 0] = sourceX;
             shots[shotIndex, 1] = sourceY - 1;
             shots[shotIndex, 2] = gameTimer + bulletSpeed;
             shotIndex++;
+            //Task.Run(ShootingSound);
         }
+
 
         static void DrawBullets()
         {
