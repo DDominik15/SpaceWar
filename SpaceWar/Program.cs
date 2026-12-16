@@ -10,14 +10,15 @@ namespace SpaceGame
     {
         static Random r = new Random();
 
+        const int minimumWidth = 80;
+        const int minimumHeight = 30;
+
         const int tickRate = 10;
         const int shootingCooldown = 10 * tickRate;
         const int bulletSpeed = tickRate;
         const int distance_from_floor = 3;
         const int enemy_spawnrate = 100 * tickRate;
-
-        static int enemy_moverate = 200;
-
+        static int enemy_moverate = 275;
         const int enemyStartY = 3;
 
         static int kills = 1000;
@@ -54,6 +55,8 @@ namespace SpaceGame
         static void Game()
         {
             bool isPlaying = true;
+
+            IsResolutionValid();
 
             //----------------PREWORK----------------------- 
 
@@ -181,8 +184,6 @@ namespace SpaceGame
                         }
                     }
                 }
-
-                // TEST COMMENT
 
                 for (int i = 0; i < enemys.GetLength(0); i++)
                 {
@@ -363,6 +364,8 @@ namespace SpaceGame
                 {
                     Console.ReadKey(true);
                 }
+
+                Thread.Sleep(10);
             }
 
             string exitText = "Press any key to exit...";
@@ -374,6 +377,20 @@ namespace SpaceGame
             Console.ResetColor();
             Console.ReadKey(true);
             Console.Clear();
+        }
+
+        static void IsResolutionValid()
+        {
+            if (Console.WindowWidth < minimumWidth || Console.WindowHeight < minimumHeight)
+            {
+                Console.Clear();
+                Console.WriteLine("Minimum felbontás: 80x25 (vedd nagyobbra az ablakot!)");
+            }
+
+            while (Console.WindowWidth < minimumWidth || Console.WindowHeight < minimumHeight)
+            {
+                Thread.Sleep(100);
+            }
         }
 
         static void Hud(char[,] board, Stopwatch stopwatch)
@@ -562,45 +579,45 @@ namespace SpaceGame
         
         static void SpawnEnemy(int currentWidth, int currentHeight)
         {
-            int spawnIndex = CanSpawnEnemy();
-
-            if (spawnIndex != -1)
+            if (currentWidth >= 7 && currentHeight > enemyStartY)
             {
-                int coordX;
-                bool foundAcceptableCoord = false;
-                int tries = 0;
+                int spawnIndex = CanSpawnEnemy();
 
-                do
+                if (spawnIndex != -1)
                 {
-                    coordX = r.Next(3, currentWidth - 3);
-                    foundAcceptableCoord = true;
+                    int coordX;
+                    bool foundAcceptableCoord = false;
+                    int tries = 0;
 
-                    for (int i = 0; i < enemys.GetLength(0); i++)
+                    do
                     {
-                        if (enemys[i, 0] != 0 &&
-                            Math.Abs(enemys[i, 0] - coordX) < 5)
+                        coordX = r.Next(3, currentWidth - 3);
+                        foundAcceptableCoord = true;
+
+                        for (int i = 0; i < enemys.GetLength(0); i++)
                         {
-                            foundAcceptableCoord = false;
+                            if (enemys[i, 0] != 0 &&
+                                Math.Abs(enemys[i, 0] - coordX) < 5)
+                            {
+                                foundAcceptableCoord = false;
+                            }
                         }
+
+                        tries++;
+                    }
+                    while (!foundAcceptableCoord && tries < 50);
+
+                    if (foundAcceptableCoord)
+                    {
+                        enemys[spawnIndex, 0] = coordX;
+                        enemys[spawnIndex, 1] = enemyStartY;
+                        enemys[spawnIndex, 2] = gameTimer + enemy_moverate;
+
                     }
 
-                    tries++;
-                }
-                while (!foundAcceptableCoord && tries < 50);
-
-                // HA MEGENGEDI TANAR AKKOR EZ JO
-
-                if (!foundAcceptableCoord)
-                {
                     lastEnemySpawn = gameTimer;
-                    return;
+
                 }
-
-                enemys[spawnIndex, 0] = coordX;
-                enemys[spawnIndex, 1] = enemyStartY;
-                enemys[spawnIndex, 2] = gameTimer + enemy_moverate;
-
-                lastEnemySpawn = gameTimer;
             }
         }
 
